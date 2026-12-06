@@ -48,12 +48,13 @@ https://meng-cat7777.github.io/-/
 2. 用 ArtifactData 的 `list` 讀 `content` 集合（out_dir 指到暫存資料夾，例如 `WORK/svc`）。
 3. `python3 tools/build_services.py WORK/svc services/index.html`
 4. 在手機和電腦寬度看過後 commit 推到 `main`。
-5. Claude 上也有一份服務項目頁（標題「Aira 艾拉 服務項目」）：用 Artifact list 找到後，把 `services/index.html` 去掉 `<html>`、`<head>`、`<body>` 外殼（從 `<title>` 開始，去掉 description 與 og 的 meta）發布到同一個網址，圖片 `cover-aira-wide2.jpg`、`cover-aira-mobile.jpg` 已在該頁，不用重傳。
+5. Claude 上也有一份服務項目頁（標題「Aira 艾拉 服務項目」）：用 list_artifacts 找到後，用 publish_files 把 `services/index.html` 整份發布成它的 `index.html`（patch 模式，圖片 `cover-aira-wide2.jpg`、`cover-aira-mobile.jpg` 已在該頁會保留）。若只有舊的 Artifact 工具，則去掉 `<html>`、`<head>`、`<body>` 外殼（從 `<title>` 開始，去掉 description 與 og 的 meta）再發布。
 
 資料格式：`groups`（價目分類，每項 `name`、`note`、`price`，價格為 null 顯示「價格洽詢」，`plan` 連到靈擺方案）、`plans`（靈擺方案 `id`、`title`、`hook`、`paras`、`lead`、`items`、`close`、`show`）、`guide`（選擇引導）、`numerology`、`tarotRules`、`numRules`、`priceTip`、`disclaimer`、`line`（官方 LINE ID）、`bookMsg`（預約按鈕預填文字，`{方案}` 換成方案名稱）、`contactMsg`（聯絡我們預填文字，空字串表示只開啟對話）。按鈕用 `https://line.me/R/oaMessage/<LINE ID>/?<文字>` 開啟官方帳號聊天並預填文字。
 
 ## 設計與文字慣例
 
+- 服務項目頁是玻璃質感：半透明卡片（`--glass` 等變數）疊在模糊、淡化的背景圖上；手機版行距較寬。每個方案的開場句（`.hook`）在畫面上最多兩行，`fitHooks()` 會在放不下時自動縮小字級，切換分頁和改變視窗大小時都會重算。
 - 風格：霧粉色價目表風，襯線字 Noto Serif TC，雙線外框，金色細線，深梅色主按鈕。
 - 系列套色：A 玫瑰紅、B 霧藍、C 薰衣草紫；單顆水晶依脈輪套色（`ACC` 物件）。
 - 手機（600px 以下）：**每一排按鈕都不能超過一行**，放不下就改成左右滑動或縮短文字；手串卡片一排兩張；詳細說明全螢幕開啟。
