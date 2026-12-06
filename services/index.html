@@ -21,6 +21,10 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1518;--paper:#261c20;--band:#3a262d;--ink:#f2e4e8;--muted:#b796a0;--rose:#e595ab;--line:#45313a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#1d1518;--paper:#261c20;--band:#3a262d;--ink:#f2e4e8;--muted:#b796a0;--rose:#e595ab;--line:#45313a;color-scheme:dark}
+/* Glass tokens: translucent panels over a softened backdrop */
+:root{--glass:rgba(255,250,252,.58);--glass-2:rgba(255,248,251,.40);--glass-edge:rgba(255,255,255,.78);--glass-shadow:0 10px 32px -14px rgba(120,40,70,.28);--glass-hi:inset 0 1px 0 rgba(255,255,255,.85);--soft-ink:#4a3940;--veil:.72}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass:rgba(40,28,33,.62);--glass-2:rgba(40,28,33,.42);--glass-edge:rgba(255,255,255,.14);--glass-shadow:0 10px 32px -14px rgba(0,0,0,.6);--glass-hi:inset 0 1px 0 rgba(255,255,255,.08);--soft-ink:#eadbe0;--veil:.80}}
+:root[data-theme="dark"]{--glass:rgba(40,28,33,.62);--glass-2:rgba(40,28,33,.42);--glass-edge:rgba(255,255,255,.14);--glass-shadow:0 10px 32px -14px rgba(0,0,0,.6);--glass-hi:inset 0 1px 0 rgba(255,255,255,.08);--soft-ink:#eadbe0;--veil:.80}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;padding:0 16px}
@@ -167,6 +171,35 @@ section.view{margin-top:28px}
 .disclaimer{margin:4px 0 0;font-size:12px;color:var(--muted);text-align:center}
 footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-family:var(--latin);letter-spacing:.25em;color:var(--muted)}
 @media (max-width:420px){.price .note{display:block;white-space:normal}.price li{flex-wrap:wrap}}
+
+/* ---------- Glass look (all widths), calmer reading on phones ---------- */
+.inside .stage{filter:blur(10px) saturate(.85);transform:scale(1.06)}
+.inside .veil{opacity:var(--veil)}
+.card{background:linear-gradient(160deg,var(--glass),var(--glass-2));border:1px solid var(--glass-edge);border-radius:18px;
+  -webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);box-shadow:var(--glass-shadow),var(--glass-hi);color:var(--soft-ink)}
+h3{background:var(--glass-2);border:1px solid var(--glass-edge);border-radius:999px;box-shadow:var(--glass-hi);padding:7px 12px;font-size:16px}
+.views button,.chips button,.pick button{background:var(--glass);border:1px solid var(--glass-edge);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:var(--glass-hi)}
+.views button[aria-current="page"]{background:color-mix(in srgb,var(--rose) 82%,transparent);border-color:transparent;color:#fff}
+.views button:hover,.chips button:hover{background:var(--glass-2)}
+.book{box-shadow:0 8px 22px -12px rgba(162,71,95,.75),inset 0 1px 0 rgba(255,255,255,.35)}
+.pick li{border-bottom-color:var(--glass-edge)}
+.hook{color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+@media (max-width:600px){
+  body{font-size:15px;line-height:1.85}
+  section.view{margin-top:22px}
+  h2{font-size:20px;margin-bottom:14px}
+  .plans{gap:16px}
+  .card{padding:20px 16px;gap:16px;border-radius:16px}
+  .plan-body{gap:12px}
+  .ticks{gap:9px}
+  .ticks li{line-height:1.7}
+  ol{gap:7px}
+  .plan-body p,.ticks li,ol li{letter-spacing:.02em}
+  .hook{font-size:17px;line-height:1.55;padding-inline:2px}
+  .close{font-size:15px;line-height:1.7}
+  .book{padding:10px 26px}
+}
+@media (prefers-reduced-motion:reduce){.view{animation:none}}
 html{-webkit-text-size-adjust:100%}
 body{margin:0}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -335,6 +368,16 @@ body{margin:0}
   rules(document.getElementById('tarot-card'),D.tarotRules);
   rules(document.getElementById('numrules-card'),D.numRules);
 
+  // 第一句開場句最多兩行：放不下就逐步縮小字級
+  function fitHooks(scope){
+    [].forEach.call((scope||document).querySelectorAll('.hook'),function(el){
+      if(!el.offsetParent)return;
+      el.style.fontSize='';
+      var cs=getComputedStyle(el), size=parseFloat(cs.fontSize), min=13, guard=0;
+      function lines(){var lh=parseFloat(getComputedStyle(el).lineHeight)||size*1.55;return Math.round(el.getBoundingClientRect().height/lh);}
+      while(lines()>2&&size>min&&guard++<20){size-=0.5;el.style.fontSize=size+'px';}
+    });
+  }
   // 分頁切換
   var views=document.getElementById('views');
   var sections=[].slice.call(document.querySelectorAll('section.view'));
@@ -346,6 +389,7 @@ body{margin:0}
       if(b.dataset.go===id){b.setAttribute('aria-current','page');var l=b.offsetLeft-views.offsetLeft,r=l+b.offsetWidth;if(l<views.scrollLeft+16||r>views.scrollLeft+views.clientWidth-16)views.scrollLeft=Math.max(0,l-16);}
       else b.removeAttribute('aria-current');
     });
+    fitHooks(document.getElementById(id));
     var t=plan&&document.getElementById(plan);
     if(t){t.scrollIntoView({behavior:'smooth',block:'start'});}else{window.scrollTo(0,0);}
   }
@@ -354,6 +398,8 @@ body{margin:0}
     if(b.dataset.go){go(b.dataset.go,b.dataset.plan);}
     else{var t=document.getElementById(b.dataset.plan); if(t)t.scrollIntoView({behavior:'smooth',block:'start'});}
   });
+  var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){fitHooks();},150);});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fitHooks();});
   var hs=(location.hash||'').slice(1);
   if(hs.indexOf('pl-')===0)go('pendulum',hs);else go(hs||'tarot');
 })();
